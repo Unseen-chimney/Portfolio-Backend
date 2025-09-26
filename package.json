@@ -21,6 +21,6 @@
   },
   "homepage": "https://github.com/Unseen-chimney/Express-Js-Lessons#readme",
   "dependencies": {
-    "connect": "^3.7.0"
+    "express": "^5.1.0"
   }
 }

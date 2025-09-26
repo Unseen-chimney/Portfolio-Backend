@@ -1,5 +1,5 @@
-const connect = require('connect');
-const app = connect();
+var express = require('express');
+var app = express();
 
 function logger(req, res, next) {
     console.log(res.method, req.url)
@@ -7,13 +7,11 @@ function logger(req, res, next) {
     next();
 }
 function helloWorld(req, res, next) {
-    res.setHeader('Content-Type', 'text/plain');
-    res.end('Hello World!!!');
+    res.send('Hello World!!!');
 };
 
 function goodBye(req, res, next) {
-    res.setHeader('Content-Type', 'text/plain');
-    res.end('Goodbye, guys!!!');
+    res.send('Goodbye, guys!!!');
 };
 
 app.use(logger);
