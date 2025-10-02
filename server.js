@@ -2,7 +2,12 @@ var express = require('express');
 var cors = require('cors');
 var createError = require('http-errors');
 var logger = require('morgan');
+var configDb = require('./config/db')
+
+
 var app = express();
+
+configDb();
 
 app.use(logger('dev'));
 
@@ -44,4 +49,3 @@ app.listen(3000, () => {
 });
 
 
-console.log('Server running at http://localhost:3000/');
