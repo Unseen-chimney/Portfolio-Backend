@@ -1,11 +1,9 @@
 var express = require('express');
+var cors = require('cors');
+var createError = require('http-errors');
+var logger = require('morgan');
 var app = express();
 
-function logger(req, res, next) {
-    console.log(res.method, req.url)
-
-    next();
-}
 function helloWorld(req, res, next) {
     res.send('Hello World!!!');
 };
@@ -35,7 +33,7 @@ app.get('/user/:userID', (req, res) =>{
     )
 })
 
-app.use(logger);
+app.use(logger('dev'));
 app.use('/hello', helloWorld);
 app.use('/goodbye', goodBye);
 
