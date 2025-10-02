@@ -4,6 +4,8 @@ var createError = require('http-errors');
 var logger = require('morgan');
 var app = express();
 
+app.use(logger('dev'));
+
 function helloWorld(req, res, next) {
     res.send('Hello World!!!');
 };
@@ -33,11 +35,13 @@ app.get('/user/:userID', (req, res) =>{
     )
 })
 
-app.use(logger('dev'));
+
 app.use('/hello', helloWorld);
 app.use('/goodbye', goodBye);
 
-app.listen(3000);
+app.listen(3000, () => {
+    console.log('Server running at http://localhost:3000/');
+});
 
 
 console.log('Server running at http://localhost:3000/');
