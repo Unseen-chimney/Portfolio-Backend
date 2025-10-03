@@ -8,7 +8,7 @@ module.exports.create = async function(req, res, next){
 
         console.log(newUser);
 
-        res.json(newUser);
+        res.json(req.body);
 
     } catch (error) {
         console.log(error);
