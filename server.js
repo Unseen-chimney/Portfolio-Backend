@@ -4,6 +4,8 @@ var createError = require('http-errors');
 var logger = require('morgan');
 var configDb = require('./config/db')
 
+var indexRouter = require('./app/routers/index')
+
 
 var app = express();
 
@@ -11,13 +13,6 @@ configDb();
 
 app.use(logger('dev'));
 
-function helloWorld(req, res, next) {
-    res.send('Hello World!!!');
-};
-
-function goodBye(req, res, next) {
-    res.send('Goodbye, guys!!!');
-};
 
 const userObj = {
     name: 'John Smith',
@@ -41,8 +36,8 @@ app.get('/user/:userID', (req, res) =>{
 })
 
 
-app.use('/hello', helloWorld);
-app.use('/goodbye', goodBye);
+app.use('/', indexRouter);
+//app.use('/goodbye', indexController.goodBye);
 
 app.listen(3000, () => {
     console.log('Server running at http://localhost:3000/');
