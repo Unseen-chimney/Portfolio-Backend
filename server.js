@@ -5,6 +5,7 @@ var logger = require('morgan');
 var configDb = require('./config/db')
 
 var indexRouter = require('./app/routers/index')
+var userRouter = require('./app/routers/users')
 
 
 var app = express();
@@ -37,7 +38,9 @@ app.get('/user/:userID', (req, res) =>{
 
 
 app.use('/', indexRouter);
+app.use('/users', userRouter);
 //app.use('/goodbye', indexController.goodBye);
+
 
 app.listen(3000, () => {
     console.log('Server running at http://localhost:3000/');
