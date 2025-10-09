@@ -16,6 +16,10 @@ module.exports.create = async function(req, res, next){
     }
 }
 
+// Ensure virtual fields are serialised
+UserSchema.set('toJSON', {
+    virtuals: true
+});
 module.exports.list = async function(req, res, next){
 
     try {
