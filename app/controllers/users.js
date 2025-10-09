@@ -22,9 +22,7 @@ module.exports.list = async function(req, res, next){
 
         let list = await UserModel.find();
 
-
         res.json(list);
-
     } catch (error) {
         console.log(error);
         next(error)

@@ -4,8 +4,8 @@ var createError = require('http-errors');
 var logger = require('morgan');
 var configDb = require('./config/db')
 
-var indexRouter = require('./app/routers/index')
-var userRouter = require('./app/routers/users')
+var indexRouter = require('./app/routers/index.js')
+var userRouter = require('./app/routers/users.js')
 
 
 var app = express();
@@ -13,34 +13,32 @@ var app = express();
 configDb();
 
 app.use(logger('dev'));
-
-
-const userObj = {
-    name: 'John Smith',
-    email: 'john@smith.com'
-}
-
-app.get('/user', (req, res) =>{
-    res.json(userObj)
-})
-
-app.get('/user/:userID', (req, res) =>{
-    console.log(req.params.userID);
-
-    res.json(
-        {
-            userid: req.params.userID,
-            firstName: 'John',
-            lastName: 'Smith'
-        }
-    )
-})
-
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 app.use('/', indexRouter);
 app.use('/users', userRouter);
-//app.use('/goodbye', indexController.goodBye);
 
+// catch 404 and forward to error handler
+app.use(function(req, res, next) {
+  next(createError(404));
+});
+
+// error handler
+app.use(function(err, req, res, next) {
+  // set locals, only providing error in development
+  res.locals.message = err.message;
+  res.locals.error = req.app.get('env') === 'development' ? err : {};
+
+  // create the error json
+  res.status(err.status || 500);
+  res.json(
+    {
+      success: false,
+      message: err.message
+    }
+  );
+});
 
 app.listen(3000, () => {
     console.log('Server running at http://localhost:3000/');
