@@ -96,3 +96,28 @@ module.exports.delete = async function(req, res, next){
         next(error)
     }
 }
+
+module.exports.delete = async function(req, res, next){
+
+    try {
+
+        let result = await UserModel.deleteMany({_id: req.params.id});
+
+        console.log(result);
+        if(result.deletedCount > 0){
+            res.json({
+                success: true,
+                message: "user deleted successfully."
+            });
+        }
+        else{
+               throw new Error ("User not deleted, are you sure it exists"); 
+            }
+
+        res.json(req.body);
+
+    } catch (error) {
+        console.log(error);
+        next(error)
+    }
+}
