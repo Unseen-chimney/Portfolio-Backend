@@ -3,8 +3,10 @@ var router = express.Router();
 
 var userController = require('../controllers/users');
 
-router.post('/create', userController.create);
-router.get('/list', userController.list);
-
+router.get('/', userController.list);
+router.post('/', userController.create);
+router.get('/:id', userController.userByID)
+router.put('/:id', userController.update);
+router.delete('/:id', userController.delete);
 
 module.exports = router;

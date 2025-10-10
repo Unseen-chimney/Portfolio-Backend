@@ -41,4 +41,15 @@ UserSchema.virtual('fullName')
         this.lastName = splitName[1] || '';
     });
 
+
+// Ensure virtual fields are serialised
+UserSchema.set('toJSON', {
+    virtuals: true,
+    versionKey: false,
+    transform: function(doc, ret){
+        delete ret._id;
+    }
+});
+
 module.exports = mongoose.model('User', UserSchema);
+
