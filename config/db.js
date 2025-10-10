@@ -1,7 +1,8 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
 
 module.exports = function (){
-    mongoose.connect('mongodb+srv://admin_db_user:Home123work456@praisecluster.hvlcf0g.mongodb.net/Portfolio?retryWrites=true&w=majority&appName=PraiseCluster');
+    mongoose.connect(process.env.ATLASDB);
 
     let mongodb = mongoose.connection;
 
