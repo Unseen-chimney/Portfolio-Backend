@@ -97,11 +97,11 @@ module.exports.delete = async function(req, res, next){
     }
 }
 
-module.exports.delete = async function(req, res, next){
+module.exports.deleteMany = async function(req, res, next){
 
     try {
 
-        let result = await ContactModel.deleteMany({_id: req.params.id});
+        let result = await ContactModel.deleteMany({});
 
         console.log(result);
         if(result.deletedCount > 0){
