@@ -55,7 +55,7 @@ module.exports.update = async function(req, res, next){
 
         console.log(result);
         if(result.modifiedCount > 0){
-            res.json({
+            return res.json({
                 success: true,
                 message: "contacts updated successfully."
             });
@@ -64,7 +64,7 @@ module.exports.update = async function(req, res, next){
                throw new Error ("contacts not updated, are you sure it exists"); 
             }
 
-        res.json(req.body);
+        //res.json(req.body);
 
     } catch (error) {
         console.log(error);
@@ -97,7 +97,7 @@ module.exports.delete = async function(req, res, next){
     }
 }
 
-module.exports.deleteMany = async function(req, res, next){
+module.exports.delete = async function(req, res, next){
 
     try {
 

@@ -55,7 +55,7 @@ module.exports.update = async function(req, res, next){
 
         console.log(result);
         if(result.modifiedCount > 0){
-            res.json({
+            return res.json({
                 success: true,
                 message: "user updated successfully."
             });
@@ -64,7 +64,7 @@ module.exports.update = async function(req, res, next){
                throw new Error ("User not updated, are you sure it exists"); 
             }
 
-        res.json(req.body);
+        //res.json(req.body);
 
     } catch (error) {
         console.log(error);
@@ -101,7 +101,7 @@ module.exports.delete = async function(req, res, next){
 
     try {
 
-        let result = await UserModel.deleteMany({_id: req.params.id});
+        let result = await UserModel.deleteMany({});
 
         console.log(result);
         if(result.deletedCount > 0){

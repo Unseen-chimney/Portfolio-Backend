@@ -7,6 +7,7 @@ var configDb = require('./config/db')
 var indexRouter = require('./app/routers/index.js')
 var userRouter = require('./app/routers/users.js')
 var contactRouter = require('./app/routers/contacts.js')
+var projectsRouter = require('./app/routers/projects.js')
 
 
 var app = express();
@@ -20,6 +21,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use('/', indexRouter);
 app.use('/api/users', userRouter);
 app.use('/api/contacts', contactRouter);
+app.use('/api/projects', projectsRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
