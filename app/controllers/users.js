@@ -107,7 +107,7 @@ module.exports.delete = async function(req, res, next){
         if(result.deletedCount < 0){
             res.json({
                 success: true,
-                message: "users deleted successfully."
+                message: "user deleted successfully."
             });
         }
         else{
