@@ -27,5 +27,8 @@
     "http-errors": "^2.0.0",
     "mongoose": "^8.19.0",
     "morgan": "^1.10.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
   }
 }

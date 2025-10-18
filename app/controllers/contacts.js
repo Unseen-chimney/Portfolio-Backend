@@ -104,7 +104,7 @@ module.exports.delete = async function(req, res, next){
         let result = await ContactModel.deleteMany({});
 
         console.log(result);
-        if(result.deletedCount > 0){
+        if(result.deletedCount < 0){
             res.json({
                 success: true,
                 message: "contacts deleted successfully."
