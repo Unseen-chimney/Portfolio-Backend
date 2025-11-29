@@ -1,14 +1,22 @@
-let UserModel = require('../models/users')
+let UserModel = require('../models/users');
 
-module.exports.create = async function(req, res, next){
+module.exports.create = async function (req, res, next) {
 
     try {
+        console.log("body: " + req.body);
+        let newUser = new UserModel(req.body);
+        newUser.admin = false;
 
-        let newUser = await UserModel.create(req.body);
+        let result = await UserModel.create(newUser);
 
-        console.log(newUser);
+        console.log(result);
 
-        res.json(req.body);
+        res.json(
+            {
+                success: true,
+                message: "User created successfully."
+            }
+        );
 
     } catch (error) {
         console.log(error);
@@ -16,108 +24,134 @@ module.exports.create = async function(req, res, next){
     }
 }
 
-
-
-module.exports.list = async function(req, res, next){
-
+module.exports.list = async function (req, res, next) {
     try {
-
         let list = await UserModel.find();
 
         res.json(list);
     } catch (error) {
         console.log(error);
-        next(error)
+        next(error);
     }
 }
 
-module.exports.userByID = async function(req, res, next){
-
+module.exports.userByID = async function (req, res, next) {
     try {
+        req.user = await UserModel.findOne({ _id: req.params.id }, '-hashed_password -salt');
 
-        let user = await UserModel.findOne({_id: req.params.id});
-
-        res.json(user);
+        next();
     } catch (error) {
         console.log(error);
-        next(error)
+        next(error);
     }
 }
 
-module.exports.update = async function(req, res, next){
+module.exports.read = async function (req, res, next) {
+    res.json(req.user);
+}
 
+module.exports.update = async function (req, res, next) {
     try {
 
+        console.log("body: " + req.body);
+
+        let userId = req.params.userID;
         let updatedUser = UserModel(req.body);
-        updatedUser._id = req.params.id;
+        updatedUser._id = userId;
+        updatedUser.admin = req.user.admin;
 
-        let result = await UserModel.updateOne({_id: req.params.id}, updatedUser);
+        let result = await UserModel.updateOne({ _id: req.params.id }, updatedUser);
 
         console.log(result);
-        if(result.modifiedCount > 0){
-            return res.json({
-                success: true,
-                message: "user updated successfully."
-            });
+        if (result.modifiedCount > 0) {
+            res.json(
+                {
+                    success: true,
+                    message: "User updated successfully."
+                }
+            );
+        } else {
+            // Express will catch this on its own.
+            throw new Error('User not updated. Are you sure it exists?')
         }
-        else{
-               throw new Error ("User not updated, are you sure it exists"); 
-            }
-
-        //res.json(req.body);
-
     } catch (error) {
         console.log(error);
         next(error)
     }
 }
 
-module.exports.delete = async function(req, res, next){
-
+module.exports.delete = async function (req, res, next) {
     try {
-
-        let result = await UserModel.deleteOne({_id: req.params.id});
+        let result = await UserModel.deleteOne({ _id: req.params.id });
 
         console.log(result);
-        if(result.deletedCount > 0){
-            res.json({
-                success: true,
-                message: "user deleted successfully."
-            });
+        if (result.deletedCount > 0) {
+            res.json(
+                {
+                    success: true,
+                    message: "User deleted successfully."
+                }
+            );
+        } else {
+            // Express will catch this on its own.
+            throw new Error('User not deleted. Are you sure it exists?')
         }
-        else{
-               throw new Error ("User not deleted, are you sure it exists"); 
-            }
-
-        res.json(req.body);
-
     } catch (error) {
         console.log(error);
         next(error)
     }
 }
 
-module.exports.delete = async function(req, res, next){
+module.exports.setAdmin = async function (req, res, next) {
 
     try {
+        // Check if the current user is admin. Only admins can set another admin.
+        let authorized = await UserModel.findOne({ _id: req.auth.id }, 'admin');
+        console.log("authorized", authorized.admin);
 
-        let result = await UserModel.deleteMany({});
-
-        console.log(result);
-        if(result.deletedCount < 0){
-            res.json({
-                success: true,
-                message: "user deleted successfully."
-            });
+        if (!authorized.admin) {
+            return res.status(403).json(
+                {
+                    success: false,
+                    message: "User is not authorized"
+                }
+            )
         }
-        else{
-               throw new Error ("User not deleted, are you sure it exists"); 
+        else {
+            // Update one single field.
+            let result = await UserModel.updateOne({ _id: req.params.userID }, { admin: true });
+            console.log("setAdmin", result);
+            if (result.modifiedCount > 0) {
+                res.json(
+                    {
+                        success: true,
+                        message: "User promoted successfully."
+                    }
+                );
             }
-
-        res.json(req.body);
-
+            else {
+                // Express will catch this on its own.
+                throw new Error('User not updated. Are you sure it exists?')
+            }
+        }
     } catch (error) {
         console.log(error);
         next(error)
     }
+
+}
+
+module.exports.hasAuthorization = async function (req, res, next) {
+    console.log("Payload", req.auth);
+    let authorized = req.auth && req.user && req.auth.username == req.user.username;
+
+    if (!authorized) {
+        return res.status('403').json(
+            {
+                success: false,
+                message: "User is not authorized"
+            }
+        )
+    }
+    next();
 }

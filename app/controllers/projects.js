@@ -121,3 +121,41 @@ module.exports.delete = async function(req, res, next){
         next(error)
     }
 }
+
+module.exports.hasAuthorization = async function(req, res, next){
+
+    try {
+        let id = req.params.id
+        let projectItem = await ProjectsModel.findById(id).populate('owner');
+        console.log(projectItem);
+
+        // If there is no item found.
+        if (projectItem == null) {
+            throw new Error('Item not found.') // Express will catch this on its own.
+        }
+        else if (projectItem.owner != null) { // If the item found has a owner.
+
+            if (projectItem.owner.id != req.auth.id) { // If the owner differs.
+
+                let currentUser = await UserModel.findOne({_id: req.auth.id}, 'admin');
+  
+                if(currentUser.admin != true){ // If the user is not a Admin
+
+                    console.log('====> Not authorized');
+                    return res.status(403).json(
+                        {
+                            success: false,
+                            message: 'User is not authorized to modify this item.'
+                        }
+                    );
+                }
+            }
+        }
+
+        // If it reaches this point, runs the next middleware.
+        next();
+    } catch (error) {
+        console.log(error);   
+        next(error);
+    }
+}

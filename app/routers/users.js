@@ -2,12 +2,25 @@ var express = require('express');
 var router = express.Router();
 
 var userController = require('../controllers/users');
+var authController = require('../controllers/auth');
 
 router.get('/', userController.list);
 router.post('/', userController.create);
-router.get('/:id', userController.userByID)
-router.put('/:id', userController.update);
-router.delete('/:id', userController.delete);
-router.delete('/', userController.delete);
+
+router.param('id', userController.userByID);
+router.get('/:id', 
+    authController.requireSignin, 
+    userController.hasAuthorization, 
+    userController.read);
+router.put('/:id', 
+    authController.requireSignin, 
+    userController.hasAuthorization, 
+    userController.update);
+router.delete('/:id', authController.requireSignin, userController.hasAuthorization, userController.delete);
+
+router.put('/setadmin/:userID', 
+    authController.logtoken,
+    authController.requireSignin, 
+    userController.setAdmin);
 
 module.exports = router;

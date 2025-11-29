@@ -9,11 +9,15 @@ var userRouter = require('./app/routers/users.js')
 var contactRouter = require('./app/routers/contacts.js')
 var projectsRouter = require('./app/routers/projects.js')
 var servicesRouter = require('./app/routers/services.js')
+var authRouter = require('./app/routers/auth.js');
 
 
 var app = express();
 
+app.use(cors());
+
 configDb();
+
 
 app.use(logger('dev'));
 app.use(express.json());
@@ -24,6 +28,7 @@ app.use('/api/users', userRouter);
 app.use('/api/contacts', contactRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api/services', servicesRouter);
+app.use('/api/auth', authRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
@@ -48,7 +53,7 @@ app.use(function(err, req, res, next) {
 
 
 
-app.listen(3001, () => {
+app.listen(3000, () => {
     console.log('Server running at http://localhost:3000/');
 });
 
