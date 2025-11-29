@@ -4,15 +4,15 @@ const Schema = mongoose.Schema;
 const servicesSchema = new Schema({
     title: String,
     description: String,
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: 'User'
+    }
 },
     {
         collection: "services"
     }
 );
-
-
-
-
 
 // Ensure virtual fields are serialised
 servicesSchema.set('toJSON', {
@@ -24,4 +24,3 @@ servicesSchema.set('toJSON', {
 });
 
 module.exports = mongoose.model('Services', servicesSchema);
-

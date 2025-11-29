@@ -9,15 +9,15 @@ const ContactsSchema = new Schema({
         unique: true,
         match: [/.+\@.+\..+/, "Please fill a valid email address"]
     },
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: 'User'
+    }
 },
     {
         collection: "contacts"
     }
 );
-
-
-
-
 
 // Ensure virtual fields are serialised
 ContactsSchema.set('toJSON', {
@@ -29,4 +29,3 @@ ContactsSchema.set('toJSON', {
 });
 
 module.exports = mongoose.model('Contacts', ContactsSchema);
-

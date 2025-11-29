@@ -9,15 +9,15 @@ const ProjectsSchema = new Schema({
         default: Date.now,
         immutable: true
     },
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: 'User'
+    }
 },
     {
         collection: "projects"
     }
 );
-
-
-
-
 
 // Ensure virtual fields are serialised
 ProjectsSchema.set('toJSON', {
@@ -29,4 +29,3 @@ ProjectsSchema.set('toJSON', {
 });
 
 module.exports = mongoose.model('Projects', ProjectsSchema);
-

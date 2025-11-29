@@ -1,14 +1,19 @@
-let ContactModel = require('../models/contacts')
+let ContactsModel = require('../models/contacts')
 
 module.exports.create = async function(req, res, next){
 
     try {
+        // Add the owner from the authenticated user
+        let contactData = {
+            ...req.body,
+            owner: req.auth.id
+        };
 
-        let newcontacts = await ContactModel.create(req.body);
+        let newcontacts = await ContactsModel.create(contactData);
 
         console.log(newcontacts);
 
-        res.json(req.body);
+        res.json(newcontacts);
 
     } catch (error) {
         console.log(error);
@@ -22,7 +27,7 @@ module.exports.list = async function(req, res, next){
 
     try {
 
-        let list = await ContactModel.find();
+        let list = await ContactsModel.find();
 
         res.json(list);
     } catch (error) {
@@ -35,7 +40,7 @@ module.exports.contactsByID = async function(req, res, next){
 
     try {
 
-        let contacts = await ContactModel.findOne({_id: req.params.id});
+        let contacts = await ContactsModel.findOne({_id: req.params.id});
 
         res.json(contacts);
     } catch (error) {
@@ -48,10 +53,10 @@ module.exports.update = async function(req, res, next){
 
     try {
 
-        let updatedcontacts = ContactModel(req.body);
+        let updatedcontacts = ContactsModel(req.body);
         updatedcontacts._id = req.params.id;
 
-        let result = await ContactModel.updateOne({_id: req.params.id}, updatedcontacts);
+        let result = await ContactsModel.updateOne({_id: req.params.id}, updatedcontacts);
 
         console.log(result);
         if(result.modifiedCount > 0){
@@ -76,7 +81,7 @@ module.exports.delete = async function(req, res, next){
 
     try {
 
-        let result = await ContactModel.deleteOne({_id: req.params.id});
+        let result = await ContactsModel.deleteOne({_id: req.params.id});
 
         console.log(result);
         if(result.deletedCount > 0){
@@ -89,33 +94,6 @@ module.exports.delete = async function(req, res, next){
                throw new Error ("contacts not deleted, are you sure it exists"); 
             }
 
-        res.json(req.body);
-
-    } catch (error) {
-        console.log(error);
-        next(error)
-    }
-}
-
-module.exports.delete = async function(req, res, next){
-
-    try {
-
-        let result = await ContactModel.deleteMany({});
-
-        console.log(result);
-        if(result.deletedCount < 0){
-            res.json({
-                success: true,
-                message: "contacts deleted successfully."
-            });
-        }
-        else{
-               throw new Error ("contacts not deleted, are you sure it exists"); 
-            }
-
-        res.json(req.body);
-
     } catch (error) {
         console.log(error);
         next(error)
@@ -126,30 +104,19 @@ module.exports.hasAuthorization = async function(req, res, next){
 
     try {
         let id = req.params.id
-        let contactItem = await ContactModel.findById(id).populate('owner');
-        console.log(serviceItem);
+        let contactItem = await ContactsModel.findById(id);
+        console.log(contactItem);
 
         // If there is no item found.
         if (contactItem == null) {
             throw new Error('Item not found.') // Express will catch this on its own.
         }
-        else if (contactItem.owner != null) { // If the item found has a owner.
 
-            if (contactItem.owner.id != req.auth.id) { // If the owner differs.
-
-                let currentUser = await UserModel.findOne({_id: req.auth.id}, 'admin');
-  
-                if(currentUser.admin != true){ // If the user is not a Admin
-
-                    console.log('====> Not authorized');
-                    return res.status(403).json(
-                        {
-                            success: false,
-                            message: 'User is not authorized to modify this item.'
-                        }
-                    );
-                }
-            }
+        // Check if the current user is the owner
+        if (contactItem.owner && contactItem.owner.toString() !== req.auth.id) {
+            return res.status(403).json({
+                message: 'User is not authorized to perform this action'
+            });
         }
 
         // If it reaches this point, runs the next middleware.
