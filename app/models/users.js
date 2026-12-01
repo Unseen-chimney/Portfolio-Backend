@@ -22,6 +22,10 @@ const UserSchema = new Schema(
             required: "Password is required"
         },
         salt: String,
+        admin: {
+            type: Boolean,
+            default: false
+        },
         created: {
             type: Date,
             default: Date.now,
